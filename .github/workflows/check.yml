@@ -37,10 +37,12 @@ jobs:
           ln -s "$GITHUB_WORKSPACE" "$taps/homebrew-tap"
       - name: Style
         run: brew style --cask iahmadezzat/tap/sfdesk
-      - name: Audit
-        run: brew audit --cask --strict --online iahmadezzat/tap/sfdesk
+      # The same command as the README. Naming the tap in full is what makes
+      # Homebrew trust this cask, so it runs before anything else loads it.
       - name: Install
         run: brew install --cask iahmadezzat/tap/sfdesk
+      - name: Audit
+        run: brew audit --cask --strict --online iahmadezzat/tap/sfdesk
       - name: Check the app
         run: |
           test -d /Applications/sfDesk.app
