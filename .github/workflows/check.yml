@@ -1,0 +1,56 @@
+name: Check
+
+# Audits the cask and installs it on Apple silicon and Intel, on every push
+# (including the release workflow's version bumps) and pull request.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cask:
+    name: Install (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Apple silicon
+            os: macos-latest
+          - name: Intel
+            os: macos-15-intel
+    runs-on: ${{ matrix.os }}
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      HOMEBREW_NO_ANALYTICS: 1
+      HOMEBREW_NO_ENV_HINTS: 1
+    steps:
+      - uses: actions/checkout@v7
+      - name: Use this checkout as the tap
+        run: |
+          brew update
+          taps="$(brew --repository)/Library/Taps/iahmadezzat"
+          mkdir -p "$taps"
+          ln -s "$GITHUB_WORKSPACE" "$taps/homebrew-tap"
+      - name: Style
+        run: brew style --cask iahmadezzat/tap/sfdesk
+      - name: Audit
+        run: brew audit --cask --strict --online iahmadezzat/tap/sfdesk
+      - name: Install
+        run: brew install --cask iahmadezzat/tap/sfdesk
+      - name: Check the app
+        run: |
+          test -d /Applications/sfDesk.app
+          # Gatekeeper accepts it (signed and notarized); prints nothing on success.
+          spctl --assess --type execute /Applications/sfDesk.app
+          installed=$(defaults read /Applications/sfDesk.app/Contents/Info.plist CFBundleShortVersionString)
+          expected=$(sed -nE 's/^  version "(.*)"$/\1/p' Casks/sfdesk.rb)
+          echo "Installed $installed, cask says $expected"
+          test "$installed" = "$expected"
+      - name: Uninstall
+        run: |
+          brew uninstall --cask --zap sfdesk
+          test ! -e /Applications/sfDesk.app
