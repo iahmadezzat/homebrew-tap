@@ -4,9 +4,9 @@
 cask "sfdesk" do
   arch arm: "aarch64", intel: "x64"
 
-  version "1.0.0"
-  sha256 arm:   "cfcd4726a2f27d484c4f9362d0cc4b4fbab9a69afae9cadb66c43b68813abc27",
-         intel: "65e10f60f8b6c00956d3c73fa57632a50c2117981d3c50a450a63b61dfdea297"
+  version "1.1.0"
+  sha256 arm:   "3be16d823805a58428cd8db64432b0d8ff013e35dda4acfa6a99df33d35f7b0b",
+         intel: "68999a7ff76e1b1ddd3439527a025ff5185ada392c30710ffcc2c3ea5f7445f3"
 
   url "https://github.com/iahmadezzat/sfdesk/releases/download/v#{version}/sfDesk_#{version}_#{arch}.dmg"
   name "sfDesk"
